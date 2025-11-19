@@ -698,7 +698,8 @@ class Dia:
                 break
 
             current_step_idx = dec_step + 1
-            torch.compiler.cudagraph_mark_step_begin()
+            if self.device.type == "cuda":
+                torch.compiler.cudagraph_mark_step_begin()
             dec_state.prepare_step(dec_step)
             tokens_Bx1xC = dec_output.get_tokens_at(dec_step).repeat_interleave(2, dim=0)  # Repeat for CFG
 

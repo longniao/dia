@@ -178,16 +178,46 @@ uv run cli.py --help
 
 ## 💻 Hardware and Inference Speed
 
-Dia has been tested on only GPUs (pytorch 2.0+, CUDA 12.6). CPU support is to be added soon.
+Dia supports multiple hardware backends:
+- **NVIDIA GPUs** (PyTorch 2.0+, CUDA 12.6) - Fastest with torch.compile
+- **Apple Silicon** (M1/M2/M3 with MPS backend) - See [macOS instructions](#macos--apple-silicon) below
+- **CPU** - Slower but works on all platforms
+
 The initial run will take longer as the Descript Audio Codec also needs to be downloaded.
 
-These are the speed we benchmarked in RTX 4090.
+### NVIDIA GPU Benchmarks (RTX 4090)
 
 | precision | realtime factor w/ compile | realtime factor w/o compile | VRAM |
 |:-:|:-:|:-:|:-:|
 | `bfloat16` | x2.1 | x1.5 | ~4.4GB |
 | `float16` | x2.2 | x1.3 | ~4.4GB |
 | `float32` | x1 | x0.9 | ~7.9GB |
+
+### macOS / Apple Silicon
+
+Dia works on Apple Silicon (M1/M2/M3) using the MPS (Metal Performance Shaders) backend:
+
+```bash
+# Run the macOS example
+python example/simple-mac.py
+
+# Or if you have uv installed
+uv run example/simple-mac.py
+```
+
+**Important for macOS users:**
+- Set `use_torch_compile=False` when generating (torch.compile is not supported on macOS)
+- Use `compute_dtype="float32"` for best stability on MPS
+- The MPS backend automatically uses Metal for GPU acceleration
+
+```python
+from dia.model import Dia
+
+model = Dia.from_pretrained("nari-labs/Dia-1.6B-0626", compute_dtype="float32")
+text = "[S1] Hello from macOS! [S2] This is running on Apple Silicon."
+output = model.generate(text, use_torch_compile=False, verbose=True)
+model.save_audio("output.mp3", output)
+```
 
 We will be adding a quantized version in the future.
 
@@ -209,9 +239,10 @@ By using this model, you agree to uphold relevant legal standards and ethical re
 
 ## 🔭 TODO / Future Work
 
-- Docker support for ARM architecture and MacOS.
+- Docker support for ARM architecture.
 - Optimize inference speed.
 - Add quantization for memory efficiency.
+- Performance benchmarks for Apple Silicon (MPS).
 
 ## 🤝 Contributing
 
